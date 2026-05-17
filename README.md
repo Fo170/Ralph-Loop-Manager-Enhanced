@@ -17,6 +17,8 @@ Collez une demande, choisissez votre type de projet, cliquez sur **🚀 Lancer R
 | **📝 README adaptatif** | README.md généré automatiquement, adapté au type de projet |
 | **💾 Sauvegarde double** | Git commit + snapshot horodaté à chaque itération |
 | **➕ Création de templates** | Discutez avec le LLM pour créer de nouveaux types de projet à la volée |
+| **🏷️ Licences** | Choix MIT/GPL/Apache/etc. pour les librairies |
+| **🔗 URL GitHub** | Lien repository injecté dans `library.json` et `library.properties` |
 
 ---
 
@@ -35,7 +37,7 @@ Collez une demande, choisissez votre type de projet, cliquez sur **🚀 Lancer R
 ## 🏗️ Architecture
 
 ```
-ralph-loop-manager/
+ralph-loop-manager-enhanced/
 ├── main.py                      # Point d'entrée GUI
 ├── core/
 │   ├── config.py                # Configuration (URL LM Studio, template par défaut)
@@ -115,7 +117,13 @@ python main.py
 ### Générer un projet
 
 1. **Choisir le type de projet** dans le menu déroulant (Arduino IDE, PlatformIO, Embed C, Librairie...)
-2. *(Si Librairie Arduino)* Renseigner les métadonnées (nom, auteur, email, description)
+2. *(Si Librairie Arduino)* Renseigner les métadonnées :
+   - 📛 Nom du projet
+   - 👤 Auteur  
+   - 📧 Email
+   - 🔗 URL GitHub du repository
+   - 🏷️ Licence (MIT, GPL-3.0, Apache-2.0, etc.)
+   - 📝 Description courte
 3. **Coller votre demande** dans la zone de texte
 4. **Cliquer sur 🚀 Lancer Ralph**
 5. Attendre la fin de la boucle (progression affichée en temps réel)
@@ -331,6 +339,14 @@ Puis enregistrez-le dans `core/project_templates/registry.py`.
 
 ## 📝 Changelog
 
+### v2.1.0 (2026-05-17)
+
+- ✅ **URL GitHub configurable** : Champ dédié pour `library.properties` et `library.json`
+- ✅ **Sélecteur de licence** : MIT, GPL-3.0, LGPL-3.0, Apache-2.0, BSD, Unlicense, Proprietary
+- ✅ **Génération auto du fichier LICENSE** : Texte complet selon la licence choisie
+- ✅ **Correction URL** : Plus d'concaténation bête du nom d'auteur
+- ✅ **Emojis conservés** : 🏷️ 🔗 📛 👤 📧 dans l'interface
+
 ### v2.0.0 (2026-05-17)
 
 - ✅ **Système multi-templates** : 4 templates intégrés (Arduino IDE, PlatformIO, Embed C, Librairie)
@@ -341,6 +357,7 @@ Puis enregistrez-le dans `core/project_templates/registry.py`.
 - ✅ **Métadonnées injectées** : Nom, auteur, description dans les fichiers de config
 
 ### v1.0.0 (2026-05-17)
+Projet initial : https://github.com/Fo170/ralph-loop-manager
 
 - ✅ Interface GUI minimaliste (PyQt6)
 - ✅ Décomposition automatique en micro-tâches
@@ -354,8 +371,8 @@ Puis enregistrez-le dans `core/project_templates/registry.py`.
 
 ## 📚 Références
 
-- Vidéo sur la boucle Ralph : [YouTube]
-- Repo original pomodoro-workshop : [GitHub]
+- Vidéo sur la boucle Ralph : [[YouTube](https://www.youtube.com/watch?v=2TLXsxkz0zI)]
+- Repo original pomodoro-workshop : [[GitHub](https://github.com/chrismdp/pomodoro-workshop)]
 
 ---
 

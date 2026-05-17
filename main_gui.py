@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Ralph Loop Manager - Point d'entree principal
-Application desktop PyQt6 pour generation de projets embarques par IA.
+🚀 Ralph Loop Manager - Point d'entrée principal
+Application desktop PyQt6 pour génération de projets embarqués par IA.
 """
 
 import sys
@@ -28,7 +28,7 @@ from core.ralph_loop import RalphLoop
 
 
 # =============================================================================
-# CONFIGURATION DES BACKENDS
+# 🔧 CONFIGURATION DES BACKENDS
 # =============================================================================
 
 class LLMBackend:
@@ -42,13 +42,13 @@ class LLMBackend:
 
 
 BACKENDS = {
-    "lm_studio": LLMBackend("lm_studio", "LM Studio", "http://localhost:1234/v1", "qwen/qwen2.5-coder-14b"),
-    "ollama": LLMBackend("ollama", "Ollama", "http://localhost:11434/v1", "qwen2.5-coder:14b"),
+    "lm_studio": LLMBackend("lm_studio", "🖥️ LM Studio", "http://localhost:1234/v1", "qwen/qwen2.5-coder-14b"),
+    "ollama": LLMBackend("ollama", "🦙 Ollama", "http://localhost:11434/v1", "qwen2.5-coder:14b"),
 }
 
 
 # =============================================================================
-# CLIENT LLM UNIVERSEL
+# 🌐 CLIENT LLM UNIVERSEL
 # =============================================================================
 
 class UniversalLLMClient:
@@ -64,7 +64,7 @@ class UniversalLLMClient:
         self.requests = requests
     
     def generate(self, prompt, temperature=0.2, max_tokens=4096):
-        """Envoie un prompt au LLM et retourne la reponse."""
+        """Envoie un prompt au LLM et retourne la réponse."""
         try:
             response = self.requests.post(
                 f"{self.url}/chat/completions",
@@ -78,7 +78,7 @@ class UniversalLLMClient:
             data = response.json()
             return data["choices"][0]["message"]["content"]
         except Exception as e:
-            raise Exception(f"Erreur {self.backend.label}: {str(e)}")
+            raise Exception(f"❌ Erreur {self.backend.label}: {str(e)}")
     
     def chat(self, messages, temperature=0.2, max_tokens=4096):
         """Chat avec historique de messages."""
@@ -95,39 +95,37 @@ class UniversalLLMClient:
             data = response.json()
             return data["choices"][0]["message"]["content"]
         except Exception as e:
-            raise Exception(f"Erreur {self.backend.label}: {str(e)}")
+            raise Exception(f"❌ Erreur {self.backend.label}: {str(e)}")
     
     def check_connection(self):
-        """Verifie la connexion et retourne les infos du modele."""
+        """Vérifie la connexion et retourne les infos du modèle."""
         try:
             if self.backend_name == "ollama":
-                # Ollama a un endpoint different
                 response = self.requests.get(f"{self.url.replace('/v1', '')}/api/tags")
                 data = response.json()
                 models = data.get("models", [])
                 if models:
                     model_id = models[0].get("name", "Inconnu")
                     return True, model_id
-                return True, "Modele disponible"
+                return True, "Modèle disponible"
             else:
-                # LM Studio
                 response = self.requests.get(f"{self.url}/models")
                 data = response.json()
                 models = data.get("data", [])
                 if models:
                     model_id = models[0].get("id", "Inconnu")
                     return True, model_id
-                return True, "Modele charge"
+                return True, "Modèle chargé"
         except Exception as e:
             return False, str(e)
 
 
 # =============================================================================
-# VERIFICATEUR DE STATUT
+# 🔍 VÉRIFICATEUR DE STATUT
 # =============================================================================
 
 class StatusChecker(QThread):
-    """Thread pour verifier le statut LLM en arriere-plan."""
+    """Thread pour vérifier le statut LLM en arrière-plan."""
     status_changed = pyqtSignal(bool, str)
     
     def __init__(self, llm_client, interval_ms=5000):
@@ -147,7 +145,7 @@ class StatusChecker(QThread):
 
 
 # =============================================================================
-# DIALOGUE DE CONNEXION
+# 🔌 DIALOGUE DE CONNEXION
 # =============================================================================
 
 class ConnectionDialog(QDialog):
@@ -155,13 +153,13 @@ class ConnectionDialog(QDialog):
     
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Configuration de la connexion LLM")
+        self.setWindowTitle("🔌 Configuration de la connexion LLM")
         self.setMinimumSize(500, 300)
         
         layout = QVBoxLayout()
         
-        # Selection du backend
-        backend_group = QGroupBox("Backend LLM")
+        # Sélection du backend
+        backend_group = QGroupBox("🖥️ Backend LLM")
         backend_layout = QVBoxLayout()
         
         self.backend_combo = QComboBox()
@@ -174,15 +172,15 @@ class ConnectionDialog(QDialog):
         backend_group.setLayout(backend_layout)
         layout.addWidget(backend_group)
         
-        # Configuration URL et Modele
-        config_group = QGroupBox("Configuration")
+        # Configuration URL et Modèle
+        config_group = QGroupBox("⚙️ Configuration")
         config_layout = QGridLayout()
         
-        config_layout.addWidget(QLabel("URL :"), 0, 0)
+        config_layout.addWidget(QLabel("🔗 URL :"), 0, 0)
         self.url_input = QLineEdit()
         config_layout.addWidget(self.url_input, 0, 1)
         
-        config_layout.addWidget(QLabel("Modele :"), 1, 0)
+        config_layout.addWidget(QLabel("🤖 Modèle :"), 1, 0)
         self.model_input = QLineEdit()
         config_layout.addWidget(self.model_input, 1, 1)
         
@@ -198,34 +196,33 @@ class ConnectionDialog(QDialog):
         # Boutons
         btn_layout = QHBoxLayout()
         
-        self.test_btn = QPushButton("Tester la connexion")
+        self.test_btn = QPushButton("🧪 Tester la connexion")
         self.test_btn.clicked.connect(self._test_connection)
         btn_layout.addWidget(self.test_btn)
         
         btn_layout.addStretch()
         
-        self.ok_btn = QPushButton("Connecter")
+        self.ok_btn = QPushButton("✅ Connecter")
         self.ok_btn.clicked.connect(self.accept)
         btn_layout.addWidget(self.ok_btn)
         
-        self.cancel_btn = QPushButton("Annuler")
+        self.cancel_btn = QPushButton("❌ Annuler")
         self.cancel_btn.clicked.connect(self.reject)
         btn_layout.addWidget(self.cancel_btn)
         
         layout.addLayout(btn_layout)
         
-        # Resultat du test
+        # Résultat du test
         self.test_result = QLabel()
         self.test_result.setWordWrap(True)
         layout.addWidget(self.test_result)
         
         self.setLayout(layout)
         
-        # Initialiser avec le premier backend
         self._on_backend_changed()
     
     def _on_backend_changed(self):
-        """Met a jour les champs quand le backend change."""
+        """Met à jour les champs quand le backend change."""
         backend_key = self.backend_combo.currentData()
         backend = BACKENDS.get(backend_key)
         
@@ -233,14 +230,14 @@ class ConnectionDialog(QDialog):
             self.url_input.setText(backend.default_url)
             self.model_input.setText(backend.default_model)
             self.info_label.setText(
-                f"Backend : {backend.label}\n"
-                f"URL par defaut : {backend.default_url}\n"
-                f"Modele par defaut : {backend.default_model}"
+                f"🖥️ Backend : {backend.label}\n"
+                f"🔗 URL par défaut : {backend.default_url}\n"
+                f"🤖 Modèle par défaut : {backend.default_model}"
             )
     
     def _test_connection(self):
-        """Teste la connexion avec les parametres saisis."""
-        self.test_result.setText("Test en cours...")
+        """Teste la connexion avec les paramètres saisis."""
+        self.test_result.setText("🧪 Test en cours...")
         
         try:
             client = UniversalLLMClient(
@@ -252,13 +249,13 @@ class ConnectionDialog(QDialog):
             
             if connected:
                 self.test_result.setStyleSheet("color: #4CAF50;")
-                self.test_result.setText(f"✅ Connexion reussie !\nModele detecte : {info}")
+                self.test_result.setText(f"✅ Connexion réussie ! Modèle détecté : {info}")
             else:
                 self.test_result.setStyleSheet("color: #f44336;")
-                self.test_result.setText(f"❌ Echec de connexion :\n{info}")
+                self.test_result.setText(f"❌ Échec de connexion : {info}")
         except Exception as e:
             self.test_result.setStyleSheet("color: #f44336;")
-            self.test_result.setText(f"❌ Erreur :\n{str(e)}")
+            self.test_result.setText(f"❌ {str(e)}")
     
     def get_config(self):
         """Retourne la configuration choisie."""
@@ -270,24 +267,24 @@ class ConnectionDialog(QDialog):
 
 
 # =============================================================================
-# DIALOGUE DE CREATION DE TEMPLATE
+# ➕ DIALOGUE DE CRÉATION DE TEMPLATE
 # =============================================================================
 
 class TemplateCreatorDialog(QDialog):
-    """Dialogue pour creer un template via conversation avec le LLM."""
+    """Dialogue pour créer un template via conversation avec le LLM."""
     
     def __init__(self, llm_client, parent=None):
         super().__init__(parent)
         self.llm_client = llm_client
         self.messages = []
-        self.setWindowTitle("+ Creer un nouveau template de projet")
+        self.setWindowTitle("➕ Créer un nouveau template de projet")
         self.setMinimumSize(700, 600)
         
         layout = QVBoxLayout()
         
         instructions = QLabel(
-            "Decris le type de projet que tu veux creer.\n"
-            "Ralph va te poser des questions precises pour construire le template."
+            "📝 Décris le type de projet que tu veux créer.\n"
+            "Ralph va te poser des questions précises pour construire le template."
         )
         instructions.setWordWrap(True)
         layout.addWidget(instructions)
@@ -297,23 +294,23 @@ class TemplateCreatorDialog(QDialog):
         layout.addWidget(self.chat_history)
         
         self.input_field = QTextEdit()
-        self.input_field.setPlaceholderText("Ecris ta reponse ici...")
+        self.input_field.setPlaceholderText("Écris ta réponse ici...")
         self.input_field.setMaximumHeight(100)
         layout.addWidget(self.input_field)
         
         btn_layout = QHBoxLayout()
         
-        self.send_btn = QPushButton("Envoyer")
+        self.send_btn = QPushButton("📤 Envoyer")
         self.send_btn.clicked.connect(self.send_message)
         btn_layout.addWidget(self.send_btn)
         
-        self.finish_btn = QPushButton("Finaliser le template")
+        self.finish_btn = QPushButton("✅ Finaliser le template")
         self.finish_btn.clicked.connect(self.finalize_template)
         self.finish_btn.setEnabled(False)
         self.finish_btn.setStyleSheet("background-color: #4CAF50; color: white;")
         btn_layout.addWidget(self.finish_btn)
         
-        self.cancel_btn = QPushButton("Annuler")
+        self.cancel_btn = QPushButton("❌ Annuler")
         self.cancel_btn.clicked.connect(self.reject)
         btn_layout.addWidget(self.cancel_btn)
         
@@ -324,13 +321,13 @@ class TemplateCreatorDialog(QDialog):
         self.messages.append({"role": "system", "content": self.system_prompt})
         
         welcome = (
-            "Salut ! Quel type de projet veux-tu creer ?\n"
-            "(ex: projet Rust embarque, librairie Python, firmware STM32, projet ESP-IDF...)"
+            "👋 Salut ! Quel type de projet veux-tu créer ?\n"
+            "(ex: projet Rust embarqué, librairie Python, firmware STM32, projet ESP-IDF...)"
         )
-        self._add_message("Ralph", welcome)
+        self._add_message("🤖 Ralph", welcome)
     
     def _add_message(self, sender: str, text: str):
-        color = "#2196F3" if sender == "Ralph" else "#4CAF50"
+        color = "#2196F3" if "Ralph" in sender else "#4CAF50"
         self.chat_history.append(f'<b style="color:{color}">{sender}:</b> {text}\n')
     
     def send_message(self):
@@ -339,27 +336,27 @@ class TemplateCreatorDialog(QDialog):
             return
         
         self.messages.append({"role": "user", "content": user_msg})
-        self._add_message("Toi", user_msg)
+        self._add_message("👤 Toi", user_msg)
         self.input_field.clear()
         
         self.send_btn.setEnabled(False)
-        self.send_btn.setText("Reflexion...")
+        self.send_btn.setText("🧠 Réflexion...")
         
         try:
             response = self.llm_client.chat(self.messages)
             self.messages.append({"role": "assistant", "content": response})
-            self._add_message("Ralph", response)
+            self._add_message("🤖 Ralph", response)
             
             trigger_words = ["finaliser", "toutes les informations", "tout ce qu'il faut", 
-                           "generer le template", "clique sur"]
+                           "générer le template", "clique sur"]
             if any(word in response.lower() for word in trigger_words):
                 self.finish_btn.setEnabled(True)
-                self._add_message("Ralph", "Tu peux maintenant cliquer sur 'Finaliser le template'")
+                self._add_message("🤖 Ralph", "✅ Tu peux maintenant cliquer sur 'Finaliser le template'")
         except Exception as e:
-            self._add_message("Ralph", f"Erreur: {str(e)}")
+            self._add_message("🤖 Ralph", f"❌ Erreur: {str(e)}")
         finally:
             self.send_btn.setEnabled(True)
-            self.send_btn.setText("Envoyer")
+            self.send_btn.setText("📤 Envoyer")
     
     def finalize_template(self):
         try:
@@ -367,20 +364,20 @@ class TemplateCreatorDialog(QDialog):
             template_def = creator.create_template_from_chat(self.messages)
             
             QMessageBox.information(
-                self, "Template cree",
-                f"Template '{template_def['name']}' cree avec succes !\n\n"
-                f"Redemarre Ralph pour l'utiliser."
+                self, "✅ Template créé",
+                f"Template '{template_def['name']}' créé avec succès !\n\n"
+                f"🔄 Redémarre Ralph pour l'utiliser."
             )
             self.accept()
         except Exception as e:
             QMessageBox.critical(
-                self, "Erreur",
-                f"Impossible de creer le template:\n{str(e)}"
+                self, "❌ Erreur",
+                f"Impossible de créer le template:\n{str(e)}"
             )
 
 
 # =============================================================================
-# WORKER RALPH
+# ⚙️ WORKER RALPH
 # =============================================================================
 
 class RalphWorker(QThread):
@@ -397,7 +394,7 @@ class RalphWorker(QThread):
     
     def run(self):
         try:
-            self.progress.emit("Initialisation du projet...")
+            self.progress.emit("🚀 Initialisation du projet...")
             ralph = RalphLoop(
                 self.project_path,
                 self.template_name,
@@ -405,8 +402,8 @@ class RalphWorker(QThread):
                 self.metadata
             )
             
-            # Decomposition en taches
-            self.progress.emit("Decomposition en taches...")
+            # Décomposition en tâches
+            self.progress.emit("🧩 Décomposition en tâches...")
             from core.task_decomposer import TaskDecomposer
             decomposer = TaskDecomposer(self.llm_client)
             tasks = decomposer.decompose(self.request, self.template_name)
@@ -415,19 +412,19 @@ class RalphWorker(QThread):
             tasks_file = Path(self.project_path) / "tasks.json"
             tasks_file.write_text(json.dumps({"tasks": tasks}, indent=2), encoding="utf-8")
             
-            # Boucle sur chaque tache
+            # Boucle sur chaque tâche
             total = len(tasks)
             for i, task in enumerate(tasks):
                 is_last = (i == total - 1)
-                task_type = "FINALE" if is_last else f"intermediaire {i+1}/{total-1}"
-                self.progress.emit(f"[{task_type}] Tache {task['id']}: {task['title']}")
+                task_type = "🏁 FINALE" if is_last else f"🔧 intermédiaire {i+1}/{total-1}"
+                self.progress.emit(f"[{task_type}] Tâche {task['id']}: {task['title']}")
                 
-                # Verifier les dependances
+                # Vérifier les dépendances
                 deps = task.get("dependencies", [])
                 if deps:
-                    self.progress.emit(f"  Attente dependances: {deps}")
+                    self.progress.emit(f"  ⏳ Attente dépendances: {deps}")
                 
-                # Generer le code pour cette tache
+                # Générer le code pour cette tâche
                 existing_files = self._get_existing_files(self.project_path)
                 extracted = ralph.run_task(
                     task["id"],
@@ -439,18 +436,18 @@ class RalphWorker(QThread):
                 )
                 
                 location = "src/" if is_last else "src/intermediate/"
-                self.progress.emit(f"  Fichiers generes dans {location}: {list(extracted.keys())}")
+                self.progress.emit(f"  📄 Fichiers générés dans {location}: {list(extracted.keys())}")
             
-            # Generer le README final
-            self.progress.emit("Generation du README...")
+            # Générer le README final
+            self.progress.emit("📝 Génération du README...")
             ralph.generate_readme()
             
-            self.finished_signal.emit(True, f"Projet cree dans {self.project_path}")
+            self.finished_signal.emit(True, f"✅ Projet créé dans {self.project_path}")
         except Exception as e:
             self.finished_signal.emit(False, str(e))
     
     def _get_existing_files(self, project_path: str) -> dict:
-        """Recupere les fichiers existants pour le contexte."""
+        """Récupère les fichiers existants pour le contexte."""
         files = {}
         src_dir = Path(project_path) / "src"
         if src_dir.exists():
@@ -461,16 +458,16 @@ class RalphWorker(QThread):
 
 
 # =============================================================================
-# FENETRE PRINCIPALE
+# 🏠 FENÊTRE PRINCIPALE
 # =============================================================================
 
 class MainWindow(QMainWindow):
-    """Fenetre principale avec support multi-templates et multi-backends."""
+    """Fenêtre principale avec support multi-templates et multi-backends."""
     
     def __init__(self, llm_client):
         super().__init__()
         self.llm_client = llm_client
-        self.setWindowTitle("Ralph Loop Manager - Multi-Template")
+        self.setWindowTitle("🚀 Ralph Loop Manager - Multi-Template")
         self.setMinimumSize(900, 700)
         
         self._setup_ui()
@@ -495,33 +492,33 @@ class MainWindow(QMainWindow):
         status_layout = QHBoxLayout(status_frame)
         status_layout.setContentsMargins(10, 5, 10, 5)
         
-        # Icone et label statut
-        self.status_icon = QLabel("⏳")
-        self.status_icon.setStyleSheet("font-size: 16px;")
+        # Icône et label statut
+        self.status_icon = QLabel("⭕")
+        self.status_icon.setStyleSheet("font-size: 14px; font-weight: bold;")
         status_layout.addWidget(self.status_icon)
         
-        self.status_label = QLabel("Verification de la connexion...")
+        self.status_label = QLabel("🔍 Vérification de la connexion...")
         self.status_label.setStyleSheet("font-weight: bold;")
         status_layout.addWidget(self.status_label)
         
         status_layout.addStretch()
         
         # Backend
-        self.status_backend = QLabel(f"🔌 {self.llm_client.backend.label}")
+        self.status_backend = QLabel(f"[{self.llm_client.backend.label}]")
         self.status_backend.setStyleSheet("color: #666; font-size: 11px;")
         status_layout.addWidget(self.status_backend)
         
         status_layout.addSpacing(10)
         
         # URL
-        self.status_url = QLabel(f"📡 {self.llm_client.url}")
+        self.status_url = QLabel(f"@{self.llm_client.url.replace('http://', '')}")
         self.status_url.setStyleSheet("color: #666; font-size: 11px;")
         status_layout.addWidget(self.status_url)
         
         status_layout.addSpacing(10)
         
-        # Modele
-        self.status_model = QLabel("🧠 --")
+        # Modèle
+        self.status_model = QLabel("🤖 Modèle: --")
         self.status_model.setStyleSheet("color: #666; font-size: 11px;")
         status_layout.addWidget(self.status_model)
         
@@ -536,13 +533,13 @@ class MainWindow(QMainWindow):
         layout.addWidget(status_frame)
         # ================================================
         
-        title = QLabel("Ralph Loop Manager")
+        title = QLabel("🚀 Ralph Loop Manager")
         title.setStyleSheet("font-size: 24px; font-weight: bold; color: #2196F3;")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(title)
         
         template_layout = QHBoxLayout()
-        template_layout.addWidget(QLabel("Type de projet :"))
+        template_layout.addWidget(QLabel("📦 Type de projet :"))
         
         self.template_combo = QComboBox()
         templates = list_templates()
@@ -551,7 +548,7 @@ class MainWindow(QMainWindow):
         self.template_combo.currentIndexChanged.connect(self._on_template_changed)
         template_layout.addWidget(self.template_combo)
         
-        self.new_template_btn = QPushButton("Nouveau template")
+        self.new_template_btn = QPushButton("➕ Nouveau template")
         self.new_template_btn.setStyleSheet("background-color: #FF9800; color: white;")
         self.new_template_btn.clicked.connect(self._open_template_creator)
         template_layout.addWidget(self.new_template_btn)
@@ -565,42 +562,61 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.template_desc)
         self._on_template_changed()
         
+        # ========== MÉTADONNÉES LIBRAIRIE ARDUINO ==========
         self.meta_group = QWidget()
         meta_layout = QVBoxLayout(self.meta_group)
         meta_layout.setContentsMargins(0, 0, 0, 0)
         
+        # 📛 Nom du projet
         self.meta_name = QLineEdit()
-        self.meta_name.setPlaceholderText("Nom du projet (ex: MonVoltmetre)")
-        meta_layout.addWidget(QLabel("Nom du projet :"))
+        self.meta_name.setPlaceholderText("📛 Nom du projet (ex: Capteurs_18B20_18S20)")
+        meta_layout.addWidget(QLabel("📛 Nom du projet :"))
         meta_layout.addWidget(self.meta_name)
         
+        # 👤 Auteur
         self.meta_author = QLineEdit()
-        self.meta_author.setPlaceholderText("Auteur (ex: John Doe)")
-        meta_layout.addWidget(QLabel("Auteur :"))
+        self.meta_author.setPlaceholderText("👤 Auteur (ex: FOURNET Olivier)")
+        meta_layout.addWidget(QLabel("👤 Auteur :"))
         meta_layout.addWidget(self.meta_author)
         
+        # 📧 Email
         self.meta_email = QLineEdit()
-        self.meta_email.setPlaceholderText("Email (ex: john@example.com)")
-        meta_layout.addWidget(QLabel("Email :"))
+        self.meta_email.setPlaceholderText("📧 Email (ex: olivier@example.com)")
+        meta_layout.addWidget(QLabel("📧 Email :"))
         meta_layout.addWidget(self.meta_email)
         
+        # 🔗 URL GitHub (NOUVEAU)
+        self.meta_github_url = QLineEdit()
+        self.meta_github_url.setPlaceholderText("🔗 URL GitHub (ex: https://github.com/Fo170/Capteurs_18B20_18S20)")
+        meta_layout.addWidget(QLabel("🔗 URL GitHub du repository :"))
+        meta_layout.addWidget(self.meta_github_url)
+        
+        # 🏷️ Licence (NOUVEAU)
+        from core.project_templates.arduino_library import ArduinoLibraryTemplate
+        self.meta_license = QComboBox()
+        for key, label in ArduinoLibraryTemplate.LICENSES.items():
+            self.meta_license.addItem(f"🏷️ {label}", key)
+        meta_layout.addWidget(QLabel("🏷️ Licence :"))
+        meta_layout.addWidget(self.meta_license)
+        
+        # 📝 Description courte
         self.meta_desc = QLineEdit()
-        self.meta_desc.setPlaceholderText("Description courte")
-        meta_layout.addWidget(QLabel("Description :"))
+        self.meta_desc.setPlaceholderText("📝 Description courte")
+        meta_layout.addWidget(QLabel("📝 Description :"))
         meta_layout.addWidget(self.meta_desc)
         
         layout.addWidget(self.meta_group)
         self.meta_group.hide()
         
-        layout.addWidget(QLabel("Decris ton projet :"))
+        layout.addWidget(QLabel("📝 Décris ton projet :"))
         self.request_input = QTextEdit()
         self.request_input.setPlaceholderText(
-            "Ex: Cree un voltmetre Arduino sur l'entree A0 avec affichage LCD I2C..."
+            "Ex: Crée un voltmètre Arduino sur l'entrée A0 avec affichage LCD I2C..."
         )
         self.request_input.setMinimumHeight(120)
         layout.addWidget(self.request_input)
         
-        self.launch_btn = QPushButton("Lancer Ralph")
+        self.launch_btn = QPushButton("🚀 Lancer Ralph")
         self.launch_btn.setStyleSheet(
             "background-color: #4CAF50; color: white; font-size: 16px; padding: 10px;"
         )
@@ -613,36 +629,38 @@ class MainWindow(QMainWindow):
         
         self.log_output = QTextEdit()
         self.log_output.setReadOnly(True)
-        self.log_output.setPlaceholderText("Logs de generation...")
+        self.log_output.setPlaceholderText("📋 Logs de génération...")
         layout.addWidget(self.log_output)
     
     def _start_status_checker(self):
-        """Demarre la verification periodique du statut LLM."""
+        """Démarre la vérification périodique du statut LLM."""
         self.status_checker = StatusChecker(self.llm_client, interval_ms=5000)
         self.status_checker.status_changed.connect(self._update_status)
         self.status_checker.start()
         
-        # Verification immediate
+        # Vérification immédiate
         QTimer.singleShot(100, self._check_status_now)
     
     def _check_status_now(self):
-        """Verifie immediatement le statut."""
+        """Vérifie immédiatement le statut."""
         connected, info = self.llm_client.check_connection()
         self._update_status(connected, info)
     
     def _update_status(self, connected: bool, info: str):
-        """Met a jour l'affichage du statut."""
+        """Met à jour l'affichage du statut."""
         if connected:
-            self.status_icon.setText("🟢")
-            self.status_label.setText(f"{self.llm_client.backend.label} connecte")
+            self.status_icon.setText("✅")
+            self.status_icon.setStyleSheet("font-size: 14px; font-weight: bold; color: #4CAF50;")
+            self.status_label.setText(f"{self.llm_client.backend.label} connecté")
             self.status_label.setStyleSheet("font-weight: bold; color: #4CAF50;")
-            self.status_model.setText(f"🧠 {info}")
+            self.status_model.setText(f"🤖 Modèle: {info}")
             self.launch_btn.setEnabled(True)
         else:
-            self.status_icon.setText("🔴")
-            self.status_label.setText(f"{self.llm_client.backend.label} deconnecte")
+            self.status_icon.setText("❌")
+            self.status_icon.setStyleSheet("font-size: 14px; font-weight: bold; color: #f44336;")
+            self.status_label.setText(f"{self.llm_client.backend.label} déconnecté")
             self.status_label.setStyleSheet("font-weight: bold; color: #f44336;")
-            self.status_model.setText("🧠 --")
+            self.status_model.setText("🤖 Modèle: --")
             self.launch_btn.setEnabled(False)
     
     def _open_connection_dialog(self):
@@ -651,24 +669,24 @@ class MainWindow(QMainWindow):
         if dialog.exec() == QDialog.DialogCode.Accepted:
             config = dialog.get_config()
             
-            # Creer nouveau client
+            # Créer nouveau client
             self.llm_client = UniversalLLMClient(
                 config["backend"],
                 config["url"],
                 config["model"]
             )
             
-            # Mettre a jour l'affichage
-            self.status_backend.setText(f"🔌 {self.llm_client.backend.label}")
-            self.status_url.setText(f"📡 {self.llm_client.url}")
+            # Mettre à jour l'affichage
+            self.status_backend.setText(f"[{self.llm_client.backend.label}]")
+            self.status_url.setText(f"@{self.llm_client.url.replace('http://', '')}")
             
-            # Redemarrer le checker
+            # Redémarrer le checker
             self.status_checker.stop()
             self.status_checker.wait(1000)
             self._start_status_checker()
     
     def closeEvent(self, event):
-        """Arrete proprement le thread de verification."""
+        """Arrête proprement le thread de vérification."""
         if hasattr(self, 'status_checker'):
             self.status_checker.stop()
             self.status_checker.wait(1000)
@@ -698,17 +716,22 @@ class MainWindow(QMainWindow):
     def _launch_ralph(self):
         request = self.request_input.toPlainText().strip()
         if not request:
-            QMessageBox.warning(self, "Attention", "Decris d'abord ton projet !")
+            QMessageBox.warning(self, "⚠️ Attention", "Décris d'abord ton projet !")
             return
         
         template_name = self.template_combo.currentData()
         
         metadata = {}
         if self.meta_name.isVisible():
+            license_key = self.meta_license.currentData() if self.meta_license.count() > 0 else "MIT"
+            github_url = self.meta_github_url.text().strip()
+            
             metadata = {
                 "project_name": self.meta_name.text() or "MaLibrairie",
                 "author": self.meta_author.text() or "Auteur",
                 "email": self.meta_email.text() or "email@example.com",
+                "github_url": github_url,
+                "license": license_key,
                 "short_description": self.meta_desc.text() or "Description de la librairie",
                 "long_description": request,
             }
@@ -733,22 +756,22 @@ class MainWindow(QMainWindow):
         self.progress_bar.setVisible(False)
         
         if success:
-            QMessageBox.information(self, "Termine", message)
+            QMessageBox.information(self, "✅ Terminé", message)
         else:
-            QMessageBox.critical(self, "Erreur", message)
+            QMessageBox.critical(self, "❌ Erreur", message)
 
 
 # =============================================================================
-# POINT D'ENTREE
+# 🎯 POINT D'ENTRÉE
 # =============================================================================
 
 def main():
     app = QApplication(sys.argv)
     
-    # Demander la configuration de connexion au demarrage
+    # Demander la configuration de connexion au démarrage
     dialog = ConnectionDialog()
     
-    # Pre-remplir avec les valeurs par defaut
+    # Pré-remplir avec les valeurs par défaut
     if dialog.exec() != QDialog.DialogCode.Accepted:
         sys.exit(0)
     
@@ -759,13 +782,13 @@ def main():
         config["model"]
     )
     
-    # Verifier la connexion
+    # Vérifier la connexion
     connected, info = llm_client.check_connection()
     if not connected:
         reply = QMessageBox.question(
-            None, "Connexion non etablie",
-            f"Impossible de se connecter a {llm_client.backend.label}:\n{info}\n\n"
-            f"Voulez-vous quand meme continuer ?",
+            None, "⚠️ Connexion non établie",
+            f"Impossible de se connecter à {llm_client.backend.label}:\n{info}\n\n"
+            f"Voulez-vous quand même continuer ?",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
         )
         if reply == QMessageBox.StandardButton.No:
